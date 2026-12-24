@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b10">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%230c1a22%27/%3E%3Cpath d=%27M32 10l18 22-18 22-18-22z%27 fill=%27none%27 stroke=%27%232dd4bf%27 stroke-width=%275%27 stroke-linejoin=%27round%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%275%27 fill=%27%232dd4bf%27/%3E%3C/svg%3E">
+<title>AutoDL 抢卡台 · 市场监控与有货即创建</title>
+<style>
+:root{
+  --bg:#070b10; --panel:#101824; --panel-2:#0c141e; --line:#1a2736; --line-2:#26384c;
+  --text:#e8eff7; --muted:#8798ac; --dim:#5c6d80;
+  --teal:#2dd4bf; --green:#34d399; --amber:#fbbf24; --red:#f87171; --blue:#60a5fa;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(900px 480px at 88% -12%, rgba(45,212,191,.13), transparent 62%),
+    radial-gradient(760px 460px at -12% 6%, rgba(96,165,250,.10), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:14px; line-height:1.5; min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.mono{font-family:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 14px 56px}
+
+/* ---------- top ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(145deg, rgba(45,212,191,.24), rgba(45,212,191,.06));
+  border:1px solid rgba(45,212,191,.4); color:var(--teal); font-size:20px;
+  box-shadow:0 0 24px rgba(45,212,191,.18), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.brand h1{margin:0;font-size:18px;letter-spacing:.4px;line-height:1.2}
+.brand .sub{margin:2px 0 0;color:var(--muted);font-size:12px}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.conn{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
+.conn .dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.conn.ok{color:#9df3dc;border-color:rgba(45,212,191,.35)}
+.conn.ok .dot{background:var(--teal);box-shadow:0 0 0 4px rgba(45,212,191,.16);animation:breathe 2.2s ease-in-out infinite}
+.conn.warn{color:#fde68a;border-color:rgba(251,191,36,.35)}
+.conn.warn .dot{background:var(--amber)}
+.conn.err{color:#fecaca;border-color:rgba(248,113,113,.4)}
+.conn.err .dot{background:var(--red)}
+.balance{padding:6px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
+.balance b{color:var(--text);font-weight:600}
+
+/* ---------- buttons ---------- */
+.btn{border:1px solid var(--line-2);background:var(--panel);color:var(--text);padding:9px 14px;border-radius:10px;transition:.16s ease;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:#3a5068;background:#14202e}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.model-chip:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn.primary{background:linear-gradient(180deg,#2fd7c2,#1eab99);border-color:#3ee6d1;color:#03201c;font-weight:700;box-shadow:0 6px 20px rgba(45,212,191,.22)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.danger{background:linear-gradient(180deg,#fb8a8a,#e25353);border-color:#fca5a5;color:#2a0707;font-weight:700}
+.btn.danger:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+.btn.link{border:none;background:none;color:var(--teal);padding:0;font-size:12px}
+.btn.link:hover{text-decoration:underline;background:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- cards ---------- */
+.card{background:linear-gradient(180deg, rgba(19,28,41,.92), rgba(13,20,30,.92));border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 12px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.03);min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.card-head h2{margin:0;font-size:15px;letter-spacing:.3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card .sub,.hint{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.head-actions{display:flex;gap:6px;flex:none}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;color:#a9f5e6;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.28)}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.pill.dry{color:#fde68a;background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.32)}
+.pill.real{color:#fecaca;background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.4)}
+.pill.demo{color:#bfdbfe;background:rgba(96,165,250,.12);border-color:rgba(96,165,250,.35)}
+
+.banner{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;margin-bottom:12px;background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.32);color:#cfe3ff;font-size:12.5px}
+
+/* ---------- token panel ---------- */
+.token-panel{margin-bottom:14px}
+.token-row{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+.input-wrap{flex:1;display:flex;align-items:center;background:#0a111a;border:1px solid var(--line-2);border-radius:10px;padding:0 6px 0 0;min-width:0}
+.input-wrap:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.12)}
+.input-wrap input{flex:1;min-width:0;background:none;border:none;padding:10px 12px;outline:none;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.2px}
+.token-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.foot-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.msg{margin:8px 0 0;font-size:12.5px;min-height:18px}
+.msg.info{color:var(--muted)} .msg.ok{color:#9df3dc} .msg.err{color:#fca5a5}
+.diag-box{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:#0a111a;padding:9px 11px;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.diag-row{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;line-height:1.55}
+.diag-label{color:var(--muted);flex:none}
+.diag-val{word-break:break-all;min-width:0}
+.diag-val.ok{color:#9df3dc} .diag-val.err{color:#fca5a5} .diag-val.warn{color:#fde68a} .diag-val.info{color:var(--text)}
+.code-inline{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:11.5px;background:#0a111a;border:1px solid var(--line);border-radius:5px;padding:1px 5px;word-break:break-all;color:#cfe3ff}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.col-main,.col-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ---------- mode card ---------- */
+.mode-card{display:flex;flex-direction:column;gap:13px}
+.mode-row{display:flex;flex-direction:column;gap:8px}
+.field-label{font-size:12px;color:var(--muted);letter-spacing:.6px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#09101a;border:1px solid var(--line);border-radius:12px;padding:5px}
+.seg button{border:1px solid transparent;background:transparent;border-radius:9px;padding:9px 4px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:3px;font-weight:600;font-size:13px;transition:.16s ease}
+.seg button small{font-weight:400;font-size:11px;opacity:.8}
+.seg button:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.seg button.active{background:linear-gradient(180deg, rgba(45,212,191,.22), rgba(45,212,191,.1));border-color:rgba(45,212,191,.5);color:#aefff1;box-shadow:0 0 0 1px rgba(45,212,191,.12), 0 6px 18px rgba(45,212,191,.12)}
+.auto-row{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(8,14,22,.6)}
+.auto-info{min-width:0}
+.auto-desc{font-size:13px;color:var(--text);margin-top:2px}
+.auto-desc.off{color:var(--muted)}
+.auto-desc.on{color:#9df3dc}
+.auto-desc.warn{color:#fde68a}
+.switch{position:relative;width:50px;height:28px;flex:none;display:inline-block}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.slider{position:absolute;inset:0;border-radius:999px;background:#1b2a3b;border:1px solid var(--line-2);transition:.2s ease}
+.slider::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#b9c7d6;transition:.2s ease;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.switch input:checked + .slider{background:rgba(45,212,191,.32);border-color:var(--teal)}
+.switch input:checked + .slider::after{left:25px;background:var(--teal);box-shadow:0 0 12px rgba(45,212,191,.65)}
+.switch input:focus-visible + .slider{outline:2px solid var(--teal);outline-offset:2px}
+.poll-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:11px;border-top:1px dashed var(--line);font-size:12px;flex-wrap:wrap}
+.poll-left{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.pulse-dot.live{background:var(--green);box-shadow:0 0 0 4px rgba(52,211,153,.15);animation:breathe 1.8s ease-in-out infinite}
+.pulse-dot.busy{background:var(--blue);box-shadow:0 0 0 4px rgba(96,165,250,.15)}
+.pulse-dot.err{background:var(--red)}
+.pulse-dot.demo{background:var(--blue)}
+.poll-right{display:flex;align-items:center;gap:8px;color:var(--dim)}
+
+/* ---------- models ---------- */
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px}
+.model-chip{
+  position:relative;display:flex;flex-direction:column;gap:7px;text-align:left;
+  background:linear-gradient(180deg,#111b28,#0d151f);border:1px solid var(--line);
+  border-radius:12px;padding:11px 12px;color:var(--text);transition:.15s ease;min-width:0;
+}
+.model-chip:hover{border-color:#35506c;transform:translateY(-1px)}
+.model-chip.selected{border-color:rgba(45,212,191,.75);background:linear-gradient(180deg, rgba(45,212,191,.16), rgba(45,212,191,.04));box-shadow:0 0 0 1px rgba(45,212,191,.25), 0 8px 22px rgba(45,212,191,.1)}
+.mc-check{position:absolute;top:9px;right:9px;width:17px;height:17px;border-radius:50%;background:var(--teal);color:#03201c;font-size:11px;font-weight:800;display:grid;place-items:center;opacity:0;transform:scale(.5);transition:.16s ease}
+.model-chip.selected .mc-check{opacity:1;transform:scale(1)}
+.mc-name{font-weight:700;font-size:13.5px;padding-right:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-name em{font-style:normal;font-weight:500;font-size:11px;color:var(--muted);margin-left:5px}
+.mc-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.mc-stock{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--dim)}
+.mc-stock i{width:6px;height:6px;border-radius:50%;background:#3a4b5e;flex:none}
+.model-chip.instock .mc-stock{color:#8df5d3}
+.model-chip.instock .mc-stock i{background:var(--green);box-shadow:0 0 8px rgba(52,211,153,.8);animation:breathe 1.8s ease-in-out infinite}
+.mc-price{font-size:12px;color:var(--muted);white-space:nowrap}
+.mc-price b{color:var(--text);font-weight:600}
+.mc-price small{font-size:10.5px;margin-left:1px}
+.model-chip.selected .mc-price b{color:#c6fff5}
+.flash{animation:flash .7s ease}
+.empty{color:var(--dim);font-size:12.5px;text-align:center;padding:22px 10px;border:1px dashed var(--line);border-radius:12px}
+.empty.small{padding:14px 8px;font-size:12px}
+
+/* ---------- auto panel ---------- */
+.auto-card .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);min-width:0}
+.field > span{line-height:1.4}
+.field input,.field select{background:#0a111a;border:1px solid var(--line-2);border-radius:9px;padding:9px 10px;color:var(--text);outline:none;min-width:0;width:100%;font-size:13px}
+.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.1)}
+.field input::placeholder{color:#46566a}
+.form-grid + .field{margin-bottom:10px}
+.auto-card > .field{margin-bottom:10px}
+.inline-row{display:flex;gap:6px}
+.inline-row select{flex:1;min-width:0}
+.adv{margin:2px 0 10px;border:1px solid var(--line);border-radius:10px;background:rgba(8,14,22,.5)}
+.adv summary{padding:9px 11px;font-size:12px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary::before{content:"▸";color:var(--dim);font-size:11px}
+.adv[open] summary::before{content:"▾"}
+.region-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 11px 11px}
+.region-chip{padding:5px 9px;border-radius:999px;font-size:11.5px;border:1px solid var(--line-2);background:#0a111a;color:var(--muted)}
+.region-chip.sel{border-color:rgba(45,212,191,.6);background:rgba(45,212,191,.14);color:#aefff1}
+.real-toggle{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(8,14,22,.55);cursor:pointer}
+.real-toggle input{margin:3px 0 0;accent-color:#f87171;width:16px;height:16px;flex:none}
+.rt-text{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.rt-text small{color:var(--muted);font-size:11.5px;line-height:1.45}
+.real-toggle.armed{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.07)}
+.real-toggle.armed .rt-text b{color:#fecaca}
+.auto-note{margin:10px 0 0;font-size:11.5px;color:var(--dim);line-height:1.55}
+
+/* ---------- machines ---------- */
+.machines{display:flex;flex-direction:column;gap:8px}
+.m-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(8,14,22,.55)}
+.m-row:hover{border-color:#2b4159}
+.m-model{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.m-model .vram{font-weight:500;font-size:11px;color:var(--muted)}
+.m-model .hot{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#8df5d3;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);padding:1px 7px;border-radius:999px}
+.m-model .hot i{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px rgba(52,211,153,.9)}
+.m-meta{color:var(--muted);font-size:12px;margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.m-price{text-align:right;white-space:nowrap}
+.m-price b{font-size:15px;font-weight:700;color:#c6fff5}
+.m-price small{color:var(--muted);font-size:11px;margin-left:1px}
+.m-price .member{display:block;font-size:10.5px;color:#fbbf24;margin-top:1px}
+.btn-create{padding:8px 14px;border-radius:10px;font-weight:700;font-size:12.5px;border:1px solid rgba(45,212,191,.55);background:rgba(45,212,191,.14);color:#aefff1;transition:.15s ease;white-space:nowrap}
+.btn-create:hover{background:rgba(45,212,191,.25)}
+.btn-create[disabled]{opacity:.4;cursor:not-allowed}
+.m-list-foot{color:var(--dim);font-size:11.5px;text-align:center;padding-top:2px}
+
+/* ---------- log ---------- */
+.log-list{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;padding-right:2px}
+.log-list::-webkit-scrollbar{width:6px}
+.log-list::-webkit-scrollbar-thumb{background:#243447;border-radius:3px}
+.log-item{display:flex;gap:8px;font-size:12px;line-height:1.5;padding:7px 9px;border-radius:9px;background:rgba(8,14,22,.5);border-left:2px solid var(--line-2);word-break:break-word}
+.log-time{color:var(--dim);font-size:11px;flex:none;padding-top:1px}
+.log-msg{min-width:0}
+.log-item.ok{border-left-color:var(--green)} .log-item.ok .log-msg{color:#a7f3d0}
+.log-item.hit{border-left-color:var(--amber)} .log-item.hit .log-msg{color:#fde68a}
+.log-item.create{border-left-color:var(--blue)} .log-item.create .log-msg{color:#bfdbfe}
+.log-item.error{border-left-color:var(--red)} .log-item.error .log-msg{color:#fca5a5}
+.log-item.warn{border-left-color:var(--amber)} .log-item.warn .log-msg{color:#fde68a}
+
+/* ---------- modal & toast ---------- */
+.modal-backdrop{position:fixed;inset:0;background:rgba(3,7,12,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal{width:100%;max-width:440px;background:linear-gradient(180deg,#131d2b,#0d151f);border:1px solid var(--line-2);border-radius:16px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.modal h3{margin:0 0 10px;font-size:16px}
+.modal p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.65}
+.confirm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-bottom:12px}
+.confirm-grid > div{background:rgba(8,14,22,.6);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0}
+.confirm-grid span{display:block;font-size:11px;color:var(--dim);margin-bottom:2px}
+.confirm-grid b{display:block;font-size:12.5px;font-weight:600;word-break:break-all}
+.modal-note{color:#fecaca!important;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);border-radius:9px;padding:8px 10px;font-size:12px!important}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#152233;border:1px solid var(--line-2);color:var(--text);padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.22s ease;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.ok{border-color:rgba(52,211,153,.5);color:#a7f3d0}
+.toast.error{border-color:rgba(248,113,113,.55);color:#fecaca}
+.toast.warn{border-color:rgba(251,191,36,.5);color:#fde68a}
+
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(251,191,36,.7)}100%{box-shadow:0 0 0 14px rgba(251,191,36,0)}}
+
+/* ---------- responsive ---------- */
+@media (max-width:920px){
+  .grid{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+  .col-main,.col-side{display:contents}
+  .mode-card{order:1}
+  .models-card{order:2}
+  .auto-card{order:3}
+  .machines-card{order:4}
+  .log-card{order:5}
+  .wrap{padding:14px 12px 44px}
+}
+@media (max-width:560px){
+  .brand h1{font-size:16.5px}
+  .brand .sub{display:none}
+  .logo{width:36px;height:36px;font-size:18px}
+  .top{margin-bottom:12px}
+  .top-right{gap:6px}
+  .balance,.conn{font-size:11.5px;padding:5px 9px}
+  .card{padding:13px;border-radius:14px}
+  .models{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .model-chip{padding:10px}
+  .mc-name{font-size:13px}
+  .seg button{padding:10px 2px;font-size:12.5px}
+  .seg button small{display:none}
+  .auto-card .form-grid{grid-template-columns:1fr 1fr}
+  .m-row{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:11px 12px}
+  .m-price{grid-column:2;grid-row:1;text-align:right}
+  .btn-create{grid-column:1 / -1;width:100%;padding:10px}
+  .token-row{flex-direction:column}
+  .token-row .btn.primary{width:100%;padding:11px}
+  .confirm-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">◈</div>
+      <div>
+        <h1>AutoDL 抢卡台</h1>
+        <p class="sub">算力市场实时监控 · 有货即创建</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="conn" id="connPill"><span class="dot"></span><span id="connText">未连接</span></div>
+      <div class="balance mono" id="balanceChip">余额 <b>—</b></div>
+      <button class="btn ghost sm" id="tokenBtn" type="button">Token</button>
+    </div>
+  </header>
+
+  <div class="banner hidden" id="demoBanner">
+    <span>演示数据 · 不连接 AutoDL，任何“创建”操作均为模拟</span>
+    <button class="btn ghost sm" id="exitDemo" type="button">退出演示</button>
+  </div>
+
+  <!-- Token -->
+  <section class="card token-panel" id="tokenPanel">
+    <div class="card-head" style="margin-bottom:6px">
+      <h2>连接 AutoDL 账号</h2>
+      <button class="btn ghost sm hidden" id="closeToken" type="button">收起</button>
+    </div>
+    <p class="hint">本页需要 <b>AutoDL 网页登录 Token</b>（市场列表与下单接口只认它；控制台的「开发者 Token」只能查余额，不能拉市场、不能下单）。获取：在已登录的浏览器打开 <a href="https://www.autodl.com/console" target="_blank" rel="noopener">www.autodl.com</a> → 按 F12 打开 Console → 运行 <code class="code-inline">copy(localStorage.getItem('token'))</code> → 回到本页粘贴；也可在 Application → Local Storage → www.autodl.com 里复制 <code class="code-inline">token</code> 的值。Token 只保存在本机浏览器（localStorage），由页面直接请求 AutoDL 接口，不经过任何第三方服务器。</p>
+    <div class="token-row">
+      <div class="input-wrap">
+        <input id="tokenInput" type="password" placeholder="粘贴网页登录 Token" autocomplete="off" spellcheck="false" autocapitalize="off">
+        <button class="btn ghost sm" id="tokenReveal" type="button">显示</button>
+      </div>
+      <button class="btn primary" id="tokenSave" type="button">验证并连接</button>
+    </div>
+    <p class="msg" id="tokenMsg"></p>
+    <div class="diag-box hidden" id="diagBox"></div>
+    <div class="token-foot">
+      <span class="hint">接口：www.autodl.com / api.autodl.com（浏览器直连）</span>
+      <span class="foot-links">
+        <button class="btn link" id="tokenCopySnippet" type="button">复制获取指令</button>
+        <button class="btn link" id="tokenDiag" type="button">连接诊断</button>
+        <button class="btn link" id="tokenDemo" type="button">没有 Token？先用演示数据看看 →</button>
+      </span>
+    </div>
+  </section>
+
+  <div class="grid">
+
+  <div class="col-main">
+
+    <!-- 计费方式 + 自动创建开关 + 轮询状态 -->
+    <section class="card mode-card">
+      <div class="mode-row">
+        <div class="field-label">计费方式</div>
+        <div class="seg" id="billingSeg" role="tablist" aria-label="计费方式">
+          <button type="button" data-ct="payg" class="active">按量<small>/时</small></button>
+          <button type="button" data-ct="daily">包日<small>/日</small></button>
+          <button type="button" data-ct="weekly">包周<small>/周</small></button>
+          <button type="button" data-ct="monthly">包月<small>/月</small></button>
+        </div>
+      </div>
+      <div class="auto-row">
+        <div class="auto-info">
+          <div class="field-label">自动创建</div>
+          <div class="auto-desc off" id="autoDesc">已关闭 · 只显示当前有货的机器</div>
+        </div>
+        <label class="switch" title="自动创建开关">
+          <input type="checkbox" id="autoToggle" aria-label="自动创建开关">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="poll-row">
+        <div class="poll-left"><span class="pulse-dot" id="pollDot"></span><span id="pollText">等待连接…</span></div>
+        <div class="poll-right"><span class="mono" id="lastUpdate">—</span><button class="btn ghost sm" id="refreshNow" type="button">立即刷新</button></div>
+      </div>
+    </section>
+
+    <!-- 显卡类型多选 -->
+    <section class="card models-card">
+      <div class="card-head">
+        <div>
+          <h2>显卡类型 <span class="badge" id="selectedBadge">已选 0</span></h2>
+          <p class="sub">可多选。自动创建开启时，任一选中型号有货即触发。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost sm" id="selectAll" type="button">全选</button>
+          <button class="btn ghost sm" id="selectClear" type="button">清空</button>
+        </div>
+      </div>
+      <div class="models" id="modelsGrid"></div>
+      <div class="empty" id="modelsEmpty">连接后将显示市场中的全部显卡型号</div>
+    </section>
+
+    <!-- 有货机器 -->
+    <section class="card machines-card">
+      <div class="card-head">
+        <div>
+          <h2>当前有货机器 <span class="badge" id="machineCount">0</span></h2>
+          <p class="sub" id="machineSub">仅显示当前计费方式下可租的机器</p>
+        </div>
+      </div>
+      <div class="machines" id="machinesList"></div>
+      <div class="empty" id="machinesEmpty">连接后显示当前有货的机器</div>
+    </section>
+
+  </div><!-- /col-main -->
+
+  <aside class="col-side">
+
+    <!-- 自动创建设置 -->
+    <section class="card auto-card" id="autoCard">
+      <div class="card-head" style="margin-bottom:8px">
+        <h2>自动创建设置</h2>
+        <span class="pill dry" id="realModePill">试运行</span>
+      </div>
+      <p class="hint" id="autoHint" style="margin-bottom:12px">关闭自动创建时，这里只是预设；打开开关后生效。</p>
+
+      <div class="form-grid">
+        <label class="field"><span>成功后停止（实例数）</span><input id="targetCount" type="number" min="1" max="10" step="1" value="1" inputmode="numeric"></label>
+        <label class="field"><span>每实例 GPU 数量</span><input id="gpuCount" type="number" min="1" max="8" step="1" value="1" inputmode="numeric"></label>
+        <label class="field" id="durationField"><span>时长（<b id="durUnit">天</b>）</span><input id="durationVal" type="number" min="1" max="6" step="1" value="1" inputmode="numeric"></label>
+        <label class="field"><span>数据盘扩容（GB，可空）</span><input id="diskGB" type="number" min="0" max="2000" step="10" value="0" inputmode="numeric"></label>
+      </div>
+
+      <div class="field">
+        <span>基础镜像</span>
+        <div class="inline-row">
+          <select id="imageSelect"><option value="">连接后加载基础镜像…</option></select>
+          <button class="btn ghost sm" id="reloadImages" type="button">刷新</button>
+        </div>
+      </div>
+      <label class="field"><span>自定义镜像 UUID（填写后优先于上面的基础镜像）</span><input id="imageCustom" type="text" placeholder="例如 base-image-xxxxxxxx" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+      <label class="field"><span>实例名称（可选）</span><input id="instanceName" type="text" placeholder="留空则使用默认名称" autocomplete="off"></label>
+
+      <details class="adv">
+        <summary>地区限制 <span class="badge" id="regionBadge">全部地区</span></summary>
+        <div class="region-chips" id="regionChips"><span class="hint">连接后显示地区</span></div>
+      </details>
+
+      <label class="real-toggle" id="realToggleWrap">
+        <input type="checkbox" id="realOrder">
+        <span class="rt-text"><b>真实下单</b><small id="realHint">关闭时为试运行：命中只写日志，不调用下单接口</small></span>
+      </label>
+      <p class="auto-note">自动创建会按所选计费方式调用 AutoDL 下单接口；按量创建后立即开始计费，包日/周/月会生成订单并自动支付。成功后默认只创建 1 台即自动停止。</p>
+    </section>
+
+    <!-- 日志 -->
+    <section class="card log-card">
+      <div class="card-head" style="margin-bottom:10px">
+        <h2>运行日志</h2>
+        <button class="btn ghost sm" id="logClear" type="button">清空</button>
+      </div>
+      <div class="log-list" id="logList"><div class="empty small">暂无日志</div></div>
+    </section>
+
+  </aside>
+  </div>
+</div>
+
+<!-- 确认弹窗 -->
+<div class="modal-backdrop hidden" id="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">确认</h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel" type="button">取消</button>
+      <button class="btn danger" id="modalOk" type="button">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ======================= 常量 / 工具 ======================= */
+const GIB = 1024 * 1024 * 1024;
+const HOSTS = ['https://www.autodl.com', 'https://api.autodl.com'];
+const BILLING = {
+  payg:    { label:'按量', unit:'/时', durUnit:'小时', durMin:1, durMax:1,  noDuration:true },
+  daily:   { label:'包日', unit:'/日', durUnit:'天',   durMin:1, durMax:6  },
+  weekly:  { label:'包周', unit:'/周', durUnit:'周',   durMin:1, durMax:3  },
+  monthly: { label:'包月', unit:'/月', durUnit:'月',   durMin:1, durMax:12 }
+};
+const LS = {
+  token:'adl.token', host:'adl.host', models:'adl.models', billing:'adl.billing',
+  cfg:'adl.cfg'
+};
+
+const $ = (sel, el=document) => el.querySelector(sel);
+const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const pad2 = n => String(n).padStart(2,'0');
+const fmtClock = d => `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+const fmtMoney = n => (n === null || n === undefined || !Number.isFinite(Number(n))) ? '—' : Number(n).toFixed(2);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = (k,v) => { try { localStorage.setItem(k, v); } catch(_){} };
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch(_){ return d; } };
+
+/* ======================= 状态 ======================= */
+const savedCfg = (() => {
+  try { return Object.assign({ targetCount:1, gpuCount:1, duration:1, diskGB:0, instanceName:'', image:'', imageCustom:'', realOrder:false, regions:[] }, JSON.parse(load(LS.cfg,'{}') || '{}')); }
+  catch(_){ return { targetCount:1, gpuCount:1, duration:1, diskGB:0, instanceName:'', image:'', imageCustom:'', realOrder:false, regions:[] }; }
+})();
+let savedModels = [];
+try { savedModels = JSON.parse(load(LS.models,'[]') || '[]'); } catch(_){ savedModels = []; }
+const savedBilling = BILLING[load(LS.billing,'payg')] ? load(LS.billing,'payg') : 'payg';
+const savedRegions = Array.isArray(savedCfg.regions) ? savedCfg.regions : [];
+
+const state = {
+  demo: false,
+  token: load(LS.token,'') || '',
+  host: load(LS.host,'') || '',
+  balance: null,
+  chargeType: savedBilling,
+  selectedModels: new Set(Array.isArray(savedModels) ? savedModels : []),
+  cfg: {
+    targetCount: clampInt(savedCfg.targetCount, 1, 10, 1),
+    gpuCount: clampInt(savedCfg.gpuCount, 1, 8, 1),
+    duration: clampInt(savedCfg.duration, 1, BILLING[savedBilling].durMax, 1),
+    diskGB: Math.max(0, num(savedCfg.diskGB)),
+    instanceName: String(savedCfg.instanceName || ''),
+    image: String(savedCfg.image || ''),
+    imageCustom: String(savedCfg.imageCustom || ''),
+    realOrder: false, // 刷新页面后默认回到试运行，避免意外真实下单
+    regions: savedRegions.slice()
+  },
+  autoCreate: false,
+  createdCount: 0,
+  raw: [],
+  machines: [],
+  models: [],
+  images: [],
+  logs: [],
+  polling: false,
+  creating: false,
+  status: 'idle',      // idle | ok | error | auth
+  lastUpdate: null,
+  lastError: '',
+  pollMs: 3000,
+  pollSeq: 0,
+  demoTick: 0
+};
+
+function clampInt(v, min, max, dflt){
+  let n = Math.round(Number(v));
+  if (!Number.isFinite(n)) n = dflt;
+  return Math.min(max, Math.max(min, n));
+}
+function storeCfg(){
+  if (state.demo) return;
+  const { realOrder, ...persisted } = state.cfg;
+  store(LS.cfg, JSON.stringify(persisted));
+}
+
+/* ======================= 日志 / Toast / 弹窗 ======================= */
+function log(kind, msg){
+  state.logs.unshift({ t:new Date(), kind, msg });
+  if (state.logs.length > 150) state.logs.length = 150;
+  renderLogs();
+}
+let toastTimer = null;
+function toast(msg, kind){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (kind ? ' ' + kind : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 2600);
+}
+let modalResolve = null;
+function confirmModal(title, bodyHtml, okText, kind){
+  return new Promise(resolve => {
+    modalResolve = resolve;
+    $('#modalTitle').textContent = title;
+    $('#modalBody').innerHTML = bodyHtml;
+    const ok = $('#modalOk');
+    ok.textContent = okText || '确认';
+    ok.className = 'btn ' + (kind === 'danger' ? 'danger' : 'primary');
+    $('#modal').classList.remove('hidden');
+    setTimeout(() => { try { $('#modalCancel').focus(); } catch(_){} }, 30);
+  });
+}
+function closeModal(ok){
+  const bd = $('#modal');
+  if (bd.classList.contains('hidden')) return;
+  bd.classList.add('hidden');
+  const r = modalResolve; modalResolve = null;
+  if (r) r(!!ok);
+}
+
+/* ======================= 演示数据 ======================= */
+const DEMO_IMAGES = [
+  { label:'PyTorch', label_name:'PyTorch', children:[
+    { label:'2.7.0', label_name:'2.7.0', children:[
+      { label:'3.12 (ubuntu22.04)', label_name:'3.12 (ubuntu22.04)', children:[
+        { label:'CUDA 12.8', label_name:{ i:'base-image-demo-pytorch-270-cu128' } }
+      ]}
+    ]}
+  ]},
+  { label:'Miniconda', label_name:'Miniconda', children:[
+    { label:'conda3', label_name:'conda3', children:[
+      { label:'3.10 (ubuntu22.04)', label_name:'3.10 (ubuntu22.04)', children:[
+        { label:'CUDA 11.8', label_name:{ i:'base-image-demo-miniconda-cu118' } }
+      ]}
+    ]}
+  ]},
+  { label:'TensorFlow', label_name:'TensorFlow', children:[
+    { label:'2.9.0', label_name:'2.9.0', children:[
+      { label:'3.8 (ubuntu20.04)', label_name:'3.8 (ubuntu20.04)', children:[
+        { label:'CUDA 11.2', label_name:{ i:'base-image-demo-tf-290' } }
+      ]}
+    ]}
+  ]}
+];
+
+const DEMO_BASE = [
+  { id:'demo-4090-cq',   model:'RTX 4090', vram:24, region:'cq-A1',     regionName:'重庆A区', cpu:8,  memGB:64,  max:4, stock:2,
+    price:{ payg:1980, member:1881, daily:39800, weekly:238000, monthly:798000 } },
+  { id:'demo-4090-west', model:'RTX 4090', vram:24, region:'west-B',    regionName:'西北B区', cpu:8,  memGB:64,  max:4, stock:0,
+    price:{ payg:1890, member:1796, daily:37800, weekly:226000, monthly:758000 } },
+  { id:'demo-4090d-west',model:'RTX 4090D',vram:24, region:'west-B',    regionName:'西北B区', cpu:8,  memGB:64,  max:8, stock:3,
+    price:{ payg:1880, member:1786, daily:36800, weekly:220000, monthly:738000 } },
+  { id:'demo-4090d-nm',  model:'RTX 4090D',vram:24, region:'nm-B1',     regionName:'内蒙B区', cpu:8,  memGB:64,  max:4, stock:0,
+    price:{ payg:1880, member:1786, daily:36800, weekly:220000, monthly:738000 } },
+  { id:'demo-3090-bj',   model:'RTX 3090', vram:24, region:'bj-B1',     regionName:'北京B区', cpu:8,  memGB:48,  max:4, stock:1,
+    price:{ payg:1220, member:1159, daily:22800, weekly:136000 } },
+  { id:'demo-5090-fs',   model:'RTX 5090', vram:32, region:'foshan-A',  regionName:'佛山区',  cpu:16, memGB:96,  max:4, stock:0,
+    price:{ payg:2980, member:2831, daily:55800, weekly:335000, monthly:1128000 } },
+  { id:'demo-a100-bj',   model:'A100',      vram:80, region:'beijing-A', regionName:'北京A区', cpu:16, memGB:128, max:4, stock:0,
+    price:{ payg:5480, member:5206, daily:102800, weekly:618000, monthly:2080000 } },
+  { id:'demo-4080-cq',   model:'RTX 4080', vram:16, region:'cq-A1',     regionName:'重庆A区', cpu:8,  memGB:48,  max:4, stock:0,
+    price:{ payg:1490, member:1416, daily:27800, weekly:166000, monthly:558000 } },
+  { id:'demo-l40-west',  model:'L40',       vram:48, region:'west-B',   regionName:'西北B区', cpu:16, memGB:128, max:4, stock:0,
+    price:{ payg:3280, member:3116, daily:61800, weekly:370000, monthly:1248000 } }
+];
+const demoStock = {};
+DEMO_BASE.forEach(m => { demoStock[m.id] = m.stock; });
+
+function demoRaw(){
+  return DEMO_BASE.map(m => {
+    const skus = [];
+    const pushSku = (type, price, member) => {
+      if (!price) return;
+      skus.push({
+        type, current_price: price,
+        level_config: [
+          { level_name:'normal_user', discount:100, discounted_price:price },
+          { level_name:'member_user', discount:Math.round((member/price)*100), discounted_price:member }
+        ]
+      });
+    };
+    pushSku('payg', m.price.payg, m.price.member);
+    pushSku('daily', m.price.daily, Math.round((m.price.daily||0)*0.95));
+    pushSku('weekly', m.price.weekly, Math.round((m.price.weekly||0)*0.95));
+    pushSku('monthly', m.price.monthly, Math.round((m.price.monthly||0)*0.95));
+    const idle = demoStock[m.id] || 0;
+    return {
+      machine_id: m.id, machine_alias: m.region + '-' + m.id.slice(-4),
+      region_sign: m.region, region_name: m.regionName,
+      gpu_name: m.model, gpu_memory: m.vram * GIB, chip_corp:'nvidia',
+      gpu_idle_num: idle, gpu_order_num: idle, max_instance_num: m.max, binding_instance_num: 0,
+      on_line: 1, payg:true, pay_daily:true, pay_weekly:true, pay_monthly:true,
+      cpu_per_gpu: m.cpu, mem_per_gpu: m.memGB * GIB,
+      rent_deadline:'2027-06-30T23:59:59+08:00',
+      machine_sku_info: skus
+    };
+  });
+}
+async function demoApi(path, opts){
+  await sleep(100 + Math.random() * 120);
+  if (path === '/api/v1/user/machine/list'){
+    state.demoTick++;
+    // 每 4 次轮询随机让一个有货的型号变化一次，方便观察“有货→触发”
+    if (state.demoTick % 4 === 0){
+      const pick = DEMO_BASE[(state.demoTick / 4) % DEMO_BASE.length];
+      demoStock[pick.id] = demoStock[pick.id] > 0 ? 0 : (1 + Math.floor(Math.random() * 3));
+    }
+    const list = demoRaw();
+    return { code:'Success', data:{ list, result_total:list.length, page_index:1, page_size:500, max_page:1 } };
+  }
+  if (path === '/api/v1/order/instance/create/payg'){
+    const info = (opts && opts.body && opts.body.instance_info) || {};
+    const src = DEMO_BASE.find(m => m.id === info.machine_id);
+    if (src && demoStock[src.id] > 0) demoStock[src.id] = Math.max(0, demoStock[src.id] - (info.req_gpu_amount || 1));
+    return { code:'Success', data:'demo-ins-' + Math.random().toString(36).slice(2,10) };
+  }
+  if (path === '/api/v1/order/instance/create/prepay'){
+    const info = (opts && opts.body && opts.body.instance_info) || {};
+    const src = DEMO_BASE.find(m => m.id === info.machine_id);
+    if (src && demoStock[src.id] > 0) demoStock[src.id] = Math.max(0, demoStock[src.id] - (info.req_gpu_amount || 1));
+    return { code:'Success', data:{ uuid:'demo-order-' + Math.random().toString(36).slice(2,10) } };
+  }
+  if (path === '/api/v1/order/pay') return { code:'Success', data:null };
+  if (path === '/api/v1/image/all') return { code:'Success', data:DEMO_IMAGES };
+  if (path === '/api/v1/dev/wallet/balance') return { code:'Success', data:{ assets:128600, accumulate:4521000, voucher_balance:0 } };
+  return { code:'Success', data:null };
+}
+
+/* ======================= API ======================= */
+function machineListBody(ct, page, size){
+  return {
+    charge_type: ct, region_sign_list: [], gpu_type_name: [], machine_tag_name: [],
+    gpu_idle_num: 0, mount_net_disk: false, cpu_arch: [], chip_corp: [],
+    instance_disk_size_order: '', date_range: '', date_from: '', date_to: '',
+    page_index: page, page_size: size, pay_price_order: '', gpu_idle_type: '', default_order: true
+  };
+}
+function apiErr(json){
+  const e = new Error((json && json.msg) || (json && json.code) || '接口请求失败');
+  e.code = json && json.code;
+  e.auth = json && json.code === 'AuthorizeFailed';
+  return e;
+}
+async function apiCall(path, opts){
+  opts = opts || {};
+  if (state.demo) return demoApi(path, opts);
+  const base = opts.host || state.host || HOSTS[0];
+  const method = opts.method || 'POST';
+  const res = await fetch(base + path, {
+    method,
+    headers: { 'Authorization': state.token, 'Content-Type':'application/json' },
+    body: method === 'GET' ? undefined : JSON.stringify(opts.body || {})
+  });
+  let json = null;
+  try { json = await res.json(); } catch(_){}
+  if (!json){
+    const e = new Error('接口返回异常（HTTP ' + res.status + '）');
+    e.network = true;
+    throw e;
+  }
+  if (json.code === 'AuthorizeFailed') throw apiErr(json);
+  return json;
+}
+
+async function probeHosts(token, path, body){
+  const order = [];
+  if (state.host) order.push(state.host);
+  HOSTS.forEach(h => { if (!order.includes(h)) order.push(h); });
+  let last = null;
+  for (const host of order){
+    try {
+      const res = await fetch(host + path, {
+        method:'POST',
+        headers:{ 'Authorization': token, 'Content-Type':'application/json' },
+        body: JSON.stringify(body)
+      });
+      let json = null;
+      try { json = await res.json(); } catch(_){}
+      if (json && json.code === 'Success') return { ok:true, host, json };
+      last = { ok:false, host, json, status: res.status };
+      // 明确的业务错误直接返回；AuthorizeFailed / 无 JSON 时继续尝试另一个 host
+      if (json && json.code && json.code !== 'AuthorizeFailed') return { ok:false, host, json };
+    } catch(err){
+      last = { ok:false, host, error: err };
+    }
+  }
+  return last || { ok:false };
+}
+
+async function fetchBalance(token){
+  // 网页登录 Token 用 GET /api/v1/wallet；开发者 Token 用官方 POST /api/v1/dev/wallet/balance
+  const hosts = [];
+  if (state.host) hosts.push(state.host);
+  HOSTS.forEach(h => { if (!hosts.includes(h)) hosts.push(h); });
+  const reqs = [];
+  hosts.forEach(h => reqs.push({ url: h + '/api/v1/wallet', method:'GET' }));
+  [...hosts].reverse().forEach(h => reqs.push({ url: h + '/api/v1/dev/wallet/balance', method:'POST' }));
+  for (const r of reqs){
+    try {
+      const res = await fetch(r.url, {
+        method: r.method,
+        headers: { 'Authorization': token, 'Content-Type': 'application/json' },
+        body: r.method === 'POST' ? '{}' : undefined
+      });
+      let json = null; try { json = await res.json(); } catch(_){}
+      if (json && json.code === 'Success' && json.data && typeof json.data.assets === 'number'){
+        return { ok:true, assets: json.data.assets, source: r.url };
+      }
+    } catch(_){}
+  }
+  return { ok:false };
+}
+
+async function loadBalance(){
+  if (state.demo){ state.balance = 128.6; renderConn(); return; }
+  if (!state.token){ renderConn(); return; }
+  const bal = await fetchBalance(state.token);
+  if (bal.ok && typeof bal.assets === 'number') state.balance = bal.assets / 1000;
+  renderConn();
+}
+
+function flattenImages(data){
+  const out = [];
+  const seen = new Set();
+  const walk = (nodes, trail) => {
+    if (!Array.isArray(nodes)) return;
+    for (const n of nodes){
+      if (!n || typeof n !== 'object') continue;
+      const label = String(n.label || n.name || '').trim();
+      if (n.label_name && typeof n.label_name === 'object'){
+        const val = n.label_name.i || n.label_name.image || n.label_name.image_uuid || '';
+        if (val && !seen.has(val)){
+          seen.add(val);
+          out.push({ label: trail.concat(label || [val]).join(' · '), value: String(val) });
+        }
+      } else if (n.image_uuid && !seen.has(n.image_uuid)){
+        seen.add(n.image_uuid);
+        out.push({ label: trail.concat(label || [n.image_uuid]).join(' · '), value: String(n.image_uuid) });
+      }
+      if (Array.isArray(n.children)) walk(n.children, trail.concat(label ? [label] : []));
+    }
+  };
+  const roots = Array.isArray(data) ? data : (data && (data.list || data.data || data.children)) || [];
+  walk(roots, []);
+  return out;
+}
+
+function renderImageOptions(){
+  const sel = $('#imageSelect');
+  const cur = state.cfg.image || '';
+  const opts = ['<option value="">' + (state.images.length ? '请选择基础镜像' : (state.token || state.demo ? '镜像列表不可用，可手动填写 UUID' : '连接后加载基础镜像…')) + '</option>'];
+  state.images.forEach(it => {
+    opts.push(`<option value="${esc(it.value)}">${esc(it.label)}</option>`);
+  });
+  if (cur && !state.images.some(it => it.value === cur)){
+    opts.push(`<option value="${esc(cur)}">${esc(cur)}</option>`);
+  }
+  sel.innerHTML = opts.join('');
+  sel.value = cur;
+}
+
+async function loadImages(){
+  if (!state.demo && !state.token) return;
+  try {
+    const json = await apiCall('/api/v1/image/all', { body:{} });
+    if (json.code !== 'Success') throw apiErr(json);
+    const opts = flattenImages(json.data);
+    state.images = opts;
+    renderImageOptions();
+    if (opts.length) log('info', `已加载 ${opts.length} 个基础镜像`);
+    else log('warn', '基础镜像列表为空，可手动填写镜像 UUID');
+  } catch(e){
+    if (e && e.auth){ handleAuthError(e.message); return; }
+    renderImageOptions();
+    log('warn', '镜像列表加载失败：' + (e.message || e) + '（可手动填写镜像 UUID）');
+  }
+}
+
+/* ======================= 解析与聚合 ======================= */
+function vramOf(item){
+  const b = num(item.gpu_memory);
+  return b ? Math.round(b / GIB) : 0;
+}
+function modelKeyOf(item){ return `${item.gpu_name || '未知型号'} / ${vramOf(item)}GB`; }
+function skuListOf(item){ return Array.isArray(item.machine_sku_info) ? item.machine_sku_info.filter(Boolean) : null; }
+function priceOfSku(sku){
+  if (!sku) return null;
+  const normal = num(sku.current_price) > 0 ? num(sku.current_price) / 1000 : null;
+  let member = null;
+  const lc = sku.level_config;
+  let m = null;
+  if (Array.isArray(lc)) m = lc.find(x => x && x.level_name === 'member_user');
+  else if (lc && typeof lc === 'object') m = lc.member_user || (Array.isArray(lc.list) ? lc.list.find(x => x && x.level_name === 'member_user') : null);
+  if (m && num(m.discounted_price) > 0) member = num(m.discounted_price) / 1000;
+  return { normal, member };
+}
+function enrich(item, ct){
+  if (!item || !item.machine_id) return null;
+  const chip = String(item.chip_corp || '').toLowerCase();
+  if (chip === 'cpu' || chip === 'huawei' || chip === 'cambricon') return null; // 只看显卡
+  const skus = skuListOf(item);
+  const sku = skus ? (skus.find(s => s && s.type === ct) || null) : undefined; // undefined = 接口未返回 sku 信息
+  let supports;
+  if (ct === 'payg') supports = item.payg !== false;
+  else {
+    const flag = item['pay_' + ct];
+    supports = flag === undefined ? true : !!flag;
+  }
+  if (skus) supports = supports && !!sku;
+
+  const idle = num(item.gpu_idle_num);
+  const orderNum = item.gpu_order_num !== undefined ? num(item.gpu_order_num) : idle;
+  const rawMax = item.max_instance_num != null ? item.max_instance_num : (item.gpu_total_num != null ? item.gpu_total_num : item.gpu_number);
+  const maxInst = rawMax != null ? num(rawMax) : null;
+  const binding = num(item.binding_instance_num);
+  const online = item.on_line === undefined ? 1 : num(item.on_line);
+  const onlineOk = ![3,4,5,6].includes(online);
+  const available = onlineOk && supports && idle > 0 && orderNum > 0 && (maxInst === null ? true : maxInst > binding) && (sku === undefined ? true : !!sku);
+
+  let price = priceOfSku(sku || null);
+  if (!price) price = { normal: num(item.price) > 0 ? num(item.price) / 1000 : null, member: null };
+
+  return {
+    id: String(item.machine_id),
+    model: modelKeyOf(item),
+    gpuName: item.gpu_name || '未知型号',
+    vram: vramOf(item),
+    chip,
+    region: item.region_sign || '',
+    regionName: item.region_name || item.region_sign || '未知地区',
+    idle, orderNum, maxInst, binding, online, available, sku,
+    price, deadline: item.rent_deadline || '',
+    cpu: num(item.cpu_per_gpu),
+    memGB: Math.round(num(item.mem_per_gpu) / GIB)
+  };
+}
+function recomputeModels(){
+  const map = new Map();
+  for (const m of state.machines){
+    let g = map.get(m.model);
+    if (!g){
+      g = { key:m.model, name:m.gpuName, vram:m.vram, chip:m.chip, machines:[], avail:[], idle:0, minPrice:null, minMember:null, regions:new Map() };
+      map.set(m.model, g);
+    }
+    g.machines.push(m);
+    if (m.price.normal != null && (g.minPrice === null || m.price.normal < g.minPrice)) g.minPrice = m.price.normal;
+    if (m.price.member != null && (g.minMember === null || m.price.member < g.minMember)) g.minMember = m.price.member;
+    if (m.available){
+      g.avail.push(m);
+      g.idle += m.idle;
+      g.regions.set(m.region, m.regionName);
+    }
+  }
+  state.models = Array.from(map.values()).sort((a,b) => {
+    const pa = a.minPrice == null ? 1e9 : a.minPrice;
+    const pb = b.minPrice == null ? 1e9 : b.minPrice;
+    return (pa - pb) || a.name.localeCompare(b.name);
+  });
+  // 清理已不存在的地区选择
+  const allRegions = new Set(state.machines.map(m => m.region));
+  const kept = state.cfg.regions.filter(r => allRegions.has(r));
+  if (kept.length !== state.cfg.regions.length){ state.cfg.regions = kept; storeCfg(); }
+}
+
+/* ======================= 渲染 ======================= */
+let machinesSig = '';
+let modelsSig = '';
+let regionsSig = '';
+
+function renderConn(){
+  const pill = $('#connPill');
+  const txt = $('#connText');
+  const bal = $('#balanceChip');
+  let k = '', t = '未连接';
+  if (state.demo){ k = 'warn'; t = '演示模式'; }
+  else if (state.status === 'auth'){ k = 'err'; t = 'Token 失效'; }
+  else if (state.status === 'error'){ k = 'err'; t = '连接异常'; }
+  else if (state.token && state.status === 'ok'){ k = 'ok'; t = '已连接'; }
+  else if (state.token){ k = 'warn'; t = '验证中…'; }
+  pill.className = 'conn' + (k ? ' ' + k : '');
+  txt.textContent = t;
+  bal.innerHTML = state.balance == null ? '余额 <b>—</b>' : '余额 <b>¥' + state.balance.toFixed(2) + '</b>';
+  $('#tokenBtn').textContent = state.token ? '更换 Token' : 'Token';
+}
+
+function renderBilling(){
+  $$('#billingSeg button').forEach(b => {
+    const on = b.dataset.ct === state.chargeType;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
+function renderPoll(){
+  const dot = $('#pollDot');
+  const text = $('#pollText');
+  dot.className = 'pulse-dot';
+  if (state.demo){
+    dot.classList.add('demo');
+    text.textContent = state.polling ? '刷新演示数据…' : `演示模式 · 每 ${state.pollMs/1000} 秒刷新`;
+  } else if (state.status === 'auth'){
+    dot.classList.add('err');
+    text.textContent = '已停止：Token 无效或已过期';
+  } else if (!state.token){
+    text.textContent = '等待连接…';
+  } else if (state.polling){
+    dot.classList.add('busy');
+    text.textContent = '刷新市场中…';
+  } else if (state.status === 'error'){
+    dot.classList.add('err');
+    text.textContent = '刷新失败，稍后自动重试' + (state.lastError ? '：' + state.lastError : '');
+  } else if (state.status === 'ok'){
+    dot.classList.add('live');
+    text.textContent = `监控中 · 每 ${state.pollMs/1000} 秒刷新`;
+  }
+  $('#lastUpdate').textContent = state.lastUpdate ? fmtClock(state.lastUpdate) : '—';
+  $('#refreshNow').disabled = state.polling || (!state.token && !state.demo);
+}
+
+function renderAuto(){
+  const ct = state.chargeType;
+  const meta = BILLING[ct];
+  const toggle = $('#autoToggle');
+  toggle.checked = state.autoCreate;
+
+  const desc = $('#autoDesc');
+  if (state.autoCreate){
+    if (!state.selectedModels.size){
+      desc.className = 'auto-desc warn';
+      desc.textContent = '已开启，但还没选择显卡类型 — 请在上方勾选';
+    } else if (state.creating){
+      desc.className = 'auto-desc on';
+      desc.textContent = '已命中目标，正在创建实例…';
+    } else if (state.createdCount >= state.cfg.targetCount){
+      desc.className = 'auto-desc on';
+      desc.textContent = `已达成目标（${state.createdCount}/${state.cfg.targetCount}）`;
+    } else if (state.cfg.realOrder){
+      desc.className = 'auto-desc on';
+      desc.textContent = `监控中：选中 ${state.selectedModels.size} 个型号，任一有货即真实创建`;
+    } else {
+      desc.className = 'auto-desc warn';
+      desc.textContent = `监控中（试运行）：选中 ${state.selectedModels.size} 个型号，命中只记录`;
+    }
+  } else {
+    desc.className = 'auto-desc off';
+    desc.textContent = '已关闭 · 只显示当前有货的机器';
+  }
+
+  // 真实下单标记
+  const missingImg = !!state.cfg.realOrder && !effectiveImage();
+  const pill = $('#realModePill');
+  pill.className = 'pill ' + (state.cfg.realOrder ? (missingImg ? 'dry' : 'real') : 'dry');
+  pill.textContent = state.cfg.realOrder ? (missingImg ? '真实下单（缺镜像）' : '真实下单') : '试运行';
+  $('#realOrder').checked = !!state.cfg.realOrder;
+  $('#realToggleWrap').classList.toggle('armed', !!state.cfg.realOrder && !missingImg);
+  $('#realHint').textContent = state.cfg.realOrder
+    ? (missingImg ? '⚠ 未选择镜像：补齐基础镜像或 UUID 后才会调用下单接口' : '已开启：立即创建/自动创建都会调用 AutoDL 下单接口并真实扣费')
+    : '关闭时为试运行：命中只写日志，不调用下单接口';
+
+  // 表单值（用户正在输入时不回写）
+  const active = document.activeElement;
+  const setVal = (sel, v) => { const el = $(sel); if (el && el !== active) el.value = v; };
+  setVal('#targetCount', state.cfg.targetCount);
+  setVal('#gpuCount', state.cfg.gpuCount);
+  setVal('#durationVal', state.cfg.duration);
+  setVal('#diskGB', state.cfg.diskGB);
+  setVal('#instanceName', state.cfg.instanceName);
+  setVal('#imageCustom', state.cfg.imageCustom);
+
+  // 时长
+  const df = $('#durationField');
+  if (meta.noDuration){ df.style.display = 'none'; }
+  else {
+    df.style.display = '';
+    $('#durUnit').textContent = meta.durUnit;
+    const dv = $('#durationVal');
+    dv.max = String(meta.durMax);
+    dv.min = String(meta.durMin);
+  }
+
+  // 提示
+  const hint = $('#autoHint');
+  if (!state.autoCreate){
+    hint.textContent = '关闭自动创建时，这里只是预设；打开开关后生效。';
+  } else if (!state.selectedModels.size){
+    hint.textContent = '自动创建已开启：请先勾选至少一个显卡类型。';
+  } else if (state.cfg.realOrder){
+    hint.textContent = `自动创建已开启（真实下单）：命中后有货机器将直接调用下单接口，创建满 ${state.cfg.targetCount} 个实例后自动停止。`;
+  } else {
+    hint.textContent = '自动创建已开启（试运行）：命中后只写日志，不会真实下单。勾选下方“真实下单”才会创建。';
+  }
+
+  // 地区标签
+  const regions = Array.from(new Set(state.machines.map(m => m.region)))
+    .map(r => ({ sign:r, name:(state.machines.find(m => m.region === r) || {}).regionName || r }))
+    .sort((a,b) => a.name.localeCompare(b.name));
+  const sig = JSON.stringify([regions, state.cfg.regions]);
+  if (sig !== regionsSig){
+    regionsSig = sig;
+    const box = $('#regionChips');
+    if (!regions.length){
+      box.innerHTML = '<span class="hint">连接后显示地区</span>';
+    } else {
+      box.innerHTML = regions.map(r => {
+        const on = state.cfg.regions.includes(r.sign);
+        return `<button type="button" class="region-chip${on ? ' sel' : ''}" data-region="${esc(r.sign)}" aria-pressed="${on}">${esc(r.name)}</button>`;
+      }).join('');
+    }
+  }
+  $('#regionBadge').textContent = state.cfg.regions.length ? `已限 ${state.cfg.regions.length} 个` : '全部地区';
+}
+
+function renderModels(){
+  const grid = $('#modelsGrid');
+  const empty = $('#modelsEmpty');
+  const meta = BILLING[state.chargeType];
+  if (!state.models.length){
+    grid.innerHTML = '';
+    grid.dataset.sig = '';
+    empty.style.display = 'block';
+    empty.textContent = (state.token || state.demo) ? '当前计费方式下没有读到显卡数据（可能市场返回为空）' : '连接后将显示市场中的全部显卡型号';
+    $('#selectedBadge').textContent = `已选 ${state.selectedModels.size}`;
+    return;
+  }
+  empty.style.display = 'none';
+  const html = state.models.map(g => {
+    const sel = state.selectedModels.has(g.key);
+    const has = g.avail.length > 0;
+    const priceTxt = (g.minPrice != null) ? `¥${fmtMoney(g.minPrice)}` : '—';
+    const stockTxt = has ? `${g.idle} 卡可租` : '无货';
+    return `<button type="button" class="model-chip${sel ? ' selected' : ''}${has ? ' instock' : ''}" data-model="${esc(g.key)}" aria-pressed="${sel}">
+      <span class="mc-check">✓</span>
+      <span class="mc-name">${esc(g.name)}<em>${g.vram}G</em></span>
+      <span class="mc-row">
+        <span class="mc-stock"><i></i>${stockTxt}</span>
+        <span class="mc-price mono"><b>${priceTxt}</b><small>${meta.unit}</small></span>
+      </span>
+    </button>`;
+  }).join('');
+  if (html !== grid.dataset.sig){
+    grid.innerHTML = html;
+    grid.dataset.sig = html;
+  }
+  $('#selectedBadge').textContent = `已选 ${state.selectedModels.size}`;
+}
+
+function renderMachines(){
+  const listEl = $('#machinesList');
+  const emptyEl = $('#machinesEmpty');
+  const meta = BILLING[state.chargeType];
+  const sel = state.selectedModels;
+  const need = Math.max(1, Math.round(num(state.cfg.gpuCount)));
+  const regions = state.cfg.regions || [];
+  let list = state.machines.filter(m => m.available
+    && (!sel.size || sel.has(m.model))
+    && m.idle >= need
+    && (!regions.length || regions.includes(m.region)));
+  list.sort((a,b) => ((a.price.normal == null ? 1e9 : a.price.normal) - (b.price.normal == null ? 1e9 : b.price.normal)) || b.idle - a.idle);
+
+  $('#machineCount').textContent = String(list.length);
+  const filters = [];
+  if (sel.size) filters.push(`已选 ${sel.size} 个型号`);
+  if (need > 1) filters.push(`至少 ${need} 卡`);
+  if (regions.length) filters.push(`限 ${regions.length} 个地区`);
+  $('#machineSub').textContent = filters.length
+    ? `仅显示当前计费方式下符合条件（${filters.join(' · ')}）的可租机器`
+    : '仅显示当前计费方式下可租的机器（未选择型号时展示全部）';
+
+  if (!list.length){
+    listEl.innerHTML = '';
+    machinesSig = '';
+    emptyEl.style.display = 'block';
+    emptyEl.textContent = (state.token || state.demo)
+      ? '暂无符合条件的空闲机器，持续监控中…'
+      : '连接后显示当前有货的机器';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  const LIMIT = 60;
+  const shown = list.slice(0, LIMIT);
+  const html = shown.map(m => {
+    const unit = meta.unit;
+    const member = (m.price.member != null && m.price.normal != null && m.price.member < m.price.normal)
+      ? `<span class="member mono">会员 ¥${fmtMoney(m.price.member)}${unit}</span>` : '';
+    const deadline = m.deadline ? `租期至 ${esc(String(m.deadline).slice(0,10))}` : '';
+    const metaBits = [`${esc(m.regionName)}`, `${m.idle} 卡可租${m.maxInst !== null ? ' / 最多 ' + Math.max(0, m.maxInst - m.binding) + ' 台' : ''}`];
+    if (deadline) metaBits.push(deadline);
+    return `<div class="m-row">
+      <div class="m-main">
+        <div class="m-model">${esc(m.gpuName)} <span class="vram">${m.vram}G</span> <span class="hot"><i></i>有货</span></div>
+        <div class="m-meta">${metaBits.map(x => `<span>${x}</span>`).join('')}<span class="mono">#${esc(m.id.slice(-8))}</span></div>
+      </div>
+      <div class="m-price mono"><b>¥${fmtMoney(m.price.normal)}</b><small>${unit}</small>${member}</div>
+      <button type="button" class="btn-create" data-create="${esc(m.id)}" ${state.creating ? 'disabled' : ''}>${state.creating ? '创建中…' : '立即创建'}</button>
+    </div>`;
+  }).join('') + (list.length > LIMIT ? `<div class="m-list-foot">共 ${list.length} 台，仅展示前 ${LIMIT} 台</div>` : '');
+  if (html !== machinesSig){
+    listEl.innerHTML = html;
+    machinesSig = html;
+  }
+}
+
+function renderLogs(){
+  const el = $('#logList');
+  if (!state.logs.length){
+    el.innerHTML = '<div class="empty small">暂无日志</div>';
+    return;
+  }
+  el.innerHTML = state.logs.slice(0, 80).map(l =>
+    `<div class="log-item ${l.kind}"><span class="log-time mono">${fmtClock(l.t)}</span><span class="log-msg">${esc(l.msg)}</span></div>`
+  ).join('');
+}
+
+function renderAll(){
+  renderConn();
+  renderBilling();
+  renderPoll();
+  renderAuto();
+  renderModels();
+  renderMachines();
+}
+
+/* ======================= 交互动作 ======================= */
+function setTokenMsg(text, kind){
+  const el = $('#tokenMsg');
+  el.textContent = text || '';
+  el.className = 'msg' + (kind ? ' ' + kind : '');
+}
+function openTokenPanel(focus){
+  $('#tokenPanel').classList.remove('hidden');
+  $('#closeToken').classList.toggle('hidden', !state.token && !state.demo);
+  if (focus) setTimeout(() => { try { $('#tokenInput').focus(); } catch(_){} }, 40);
+}
+function closeTokenPanel(){
+  if (!state.token && !state.demo) return;
+  $('#tokenPanel').classList.add('hidden');
+}
+
+function handleAuthError(msg){
+  state.status = 'auth';
+  state.lastError = msg || 'Token 无效或已过期';
+  clearTimeout(pollTimer);
+  if (state.autoCreate){
+    state.autoCreate = false;
+    log('warn', 'Token 失效，已自动关闭自动创建');
+  }
+  openTokenPanel(false);
+  setTokenMsg('Token 无效或已过期：' + state.lastError + '。请重新粘贴网页登录 Token。', 'err');
+  renderAll();
+}
+
+async function connectToken(rawToken){
+  const token = String(rawToken || '').trim();
+  if (!token){
+    setTokenMsg('请先粘贴 AutoDL 网页登录 Token', 'err');
+    return;
+  }
+  const btn = $('#tokenSave');
+  btn.disabled = true;
+  setTokenMsg('正在验证 Token…', 'info');
+  try {
+    const r = await probeHosts(token, '/api/v1/user/machine/list', machineListBody(state.chargeType, 1, 1));
+    if (r && r.ok){
+      state.token = token;
+      state.host = r.host;
+      state.status = 'ok';
+      state.lastError = '';
+      store(LS.token, token);
+      store(LS.host, r.host);
+      $('#tokenReveal').textContent = '显示';
+      $('#tokenInput').type = 'password';
+      setTokenMsg(`连接成功（${r.host.replace('https://','')}）`, 'ok');
+      log('ok', '已连接 AutoDL 接口，开始监控市场');
+      closeTokenPanel();
+      renderAll();
+      loadBalance();
+      loadImages();
+      pollOnce();
+    } else if (r && r.json && r.json.code === 'AuthorizeFailed'){
+      const bal = await fetchBalance(token);
+      if (bal.ok){
+        const balText = typeof bal.assets === 'number' ? `（余额 ¥${fmtMoney(bal.assets / 1000)}）` : '';
+        setTokenMsg(`这是「开发者 Token」${balText}：余额接口可用，但 AutoDL 的市场列表与下单接口只认「网页登录 Token」。请在已登录 autodl.com 的页面按 F12 → Console 运行 copy(localStorage.getItem('token'))，把复制到的内容粘贴到这里。`, 'err');
+        log('warn', '检测到开发者 Token：无法访问市场接口，需要网页登录 Token');
+      } else {
+        setTokenMsg('Token 无效或已过期：' + (r.json.msg || '登录超时，请重新登录') + '（可点下方「连接诊断」逐项核对）', 'err');
+      }
+    } else if (r && r.json && r.json.code){
+      setTokenMsg('验证失败：' + (r.json.msg || r.json.code), 'err');
+    } else {
+      setTokenMsg('网络请求失败，请检查网络后重试', 'err');
+    }
+  } catch(e){
+    setTokenMsg('网络请求失败：' + (e.message || e), 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function runDiagnostics(){
+  const raw = $('#tokenInput').value || state.token || '';
+  const token = String(raw || '').trim();
+  const box = $('#diagBox');
+  box.classList.remove('hidden');
+  if (!token){
+    box.innerHTML = '<div class="diag-row"><span class="diag-val err">请先粘贴 Token，再点「连接诊断」</span></div>';
+    return;
+  }
+  box.innerHTML = '<div class="diag-row"><span class="diag-label">诊断中…</span></div>';
+  const rows = [];
+  // 1) 只报告形态，不显示 Token 内容
+  const shape = ['长度 ' + token.length + ' 位'];
+  const nonAscii = /[^\x21-\x7e]/.test(token);
+  shape.push(nonAscii ? '含空白或非 ASCII 字符 ⚠' : '全为 ASCII 可见字符');
+  if (raw !== token) shape.push('原始粘贴首尾有空白（已自动裁剪）');
+  if (/^bearer\s+/i.test(token)) shape.push('以 Bearer 开头（多复制了前缀）⚠');
+  if (/^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) shape.push('JWT 格式（开发者 Token 与网页登录 Token 都是此格式，靠下面接口区分）');
+  rows.push({ label:'粘贴内容：', text: shape.join('，'), cls: (nonAscii || /^bearer\s+/i.test(token)) ? 'warn' : 'info' });
+
+  // 2) 只读探测：不产生任何订单或费用
+  let marketOk = false, webBalOk = false, devBalOk = false;
+  const probe = async (label, url, opts, onOk) => {
+    opts = opts || {};
+    try {
+      const method = opts.method || 'POST';
+      const headers = { 'Authorization': opts.authValue || token };
+      if (method === 'POST') headers['Content-Type'] = 'application/json';
+      if (opts.extra) Object.assign(headers, opts.extra);
+      const res = await fetch(url, { method, headers, body: method === 'POST' ? JSON.stringify(opts.body || {}) : undefined });
+      let j = null; try { j = await res.json(); } catch(_){}
+      if (!j){ rows.push({ label, text:`✗ HTTP ${res.status}，返回非 JSON`, cls:'err' }); return; }
+      if (j.code === 'Success'){
+        if (onOk) onOk(j);
+        let extra = '';
+        if ((url.includes('/wallet') && !url.includes('balance')) || url.includes('wallet/balance')){
+          extra = (j.data && typeof j.data.assets === 'number') ? ' · 余额 ¥' + fmtMoney(j.data.assets / 1000) : '';
+        } else if (url.includes('machine/list')){
+          extra = ' · 共 ' + ((j.data && j.data.result_total) != null ? j.data.result_total : '?') + ' 条';
+        } else if (url.includes('user/detail')){
+          extra = ' · 用户信息可读';
+        }
+        rows.push({ label, text:'✓ ' + j.code + extra, cls:'ok' });
+      } else {
+        rows.push({ label, text:`✗ ${j.code || 'HTTP ' + res.status}${j.msg ? ' · ' + j.msg : ''}`, cls:'err' });
+      }
+    } catch(e){
+      rows.push({ label, text:'请求异常：' + (e.message || e), cls:'err' });
+    }
+  };
+  const bodyMkt = machineListBody(state.chargeType, 1, 1);
+  await probe('网页余额 · www（GET /wallet）：', 'https://www.autodl.com/api/v1/wallet', { method:'GET' }, () => { webBalOk = true; });
+  await probe('网页用户 · www（GET /user/detail）：', 'https://www.autodl.com/api/v1/user/detail', { method:'GET' }, () => {});
+  await probe('市场 · www.autodl.com：', 'https://www.autodl.com/api/v1/user/machine/list', { body: bodyMkt }, () => { marketOk = true; });
+  await probe('市场 · www + AppVersion：', 'https://www.autodl.com/api/v1/user/machine/list', { body: bodyMkt, extra: { 'AppVersion': '1.0.0' } }, () => { marketOk = true; });
+  await probe('市场 · api.autodl.com：', 'https://api.autodl.com/api/v1/user/machine/list', { body: bodyMkt }, () => { marketOk = true; });
+  await probe('官方余额 · api（开发者 Token）：', 'https://api.autodl.com/api/v1/dev/wallet/balance', { body: {} }, () => { devBalOk = true; });
+
+  let verdict, vcls;
+  if (marketOk){
+    verdict = '✓ 市场接口已通过：这个 Token 可以直接用，点「验证并连接」即可。';
+    vcls = 'ok';
+  } else if (devBalOk || webBalOk){
+    verdict = '✗ 市场接口未通过，但余额接口可用：这通常是「开发者 Token」（只能调官方开放 API），市场与下单接口只认网页登录 Token。请按上方说明从已登录 www.autodl.com 的 localStorage 复制 token。';
+    vcls = 'warn';
+  } else {
+    verdict = '✗ 所有接口均未通过：Token 可能无效、已过期或复制不完整。';
+    vcls = 'err';
+  }
+  box.innerHTML = rows.map(r => `<div class="diag-row"><span class="diag-label">${esc(r.label)}</span><span class="diag-val ${r.cls}">${esc(r.text)}</span></div>`).join('')
+    + `<div class="diag-row"><span class="diag-val ${vcls}">${esc(verdict)}</span></div>`
+    + '<div class="diag-row"><span class="diag-label" style="flex-basis:100%">以上均为只读请求，不会下单或扣费。</span></div>';
+}
+
+let pollTimer = null;
+let refreshQueued = false;
+async function fetchMachines(ct){
+  const all = [];
+  let page = 1;
+  let total = null;
+  for (;;){
+    const json = await apiCall('/api/v1/user/machine/list', { body: machineListBody(ct || state.chargeType, page, 500) });
+    if (json.code !== 'Success') throw apiErr(json);
+    const data = json.data || {};
+    const list = Array.isArray(data.list) ? data.list : [];
+    all.push(...list);
+    total = Number(data.result_total);
+    if (!Number.isFinite(total)) total = all.length;
+    if (all.length >= total || list.length === 0 || page >= 20) break;
+    page++;
+  }
+  return all;
+}
+
+function applyRaw(raw){
+  state.raw = raw;
+  state.machines = raw.map(it => enrich(it, state.chargeType)).filter(Boolean);
+  recomputeModels();
+}
+
+async function pollOnce(opts){
+  opts = opts || {};
+  if (state.polling){ refreshQueued = true; return; }
+  if (!state.demo && !state.token) return;
+  if (state.status === 'auth' && !opts.force) return;
+  clearTimeout(pollTimer);
+  state.polling = true;
+  const ctAtStart = state.chargeType;
+  renderPoll();
+  try {
+    const raw = await fetchMachines(ctAtStart);
+    if (ctAtStart !== state.chargeType){
+      // 计费方式在请求途中被切换：丢弃旧结果并立刻重拉
+      refreshQueued = true;
+      return;
+    }
+    applyRaw(raw);
+    state.status = 'ok';
+    state.lastError = '';
+    state.lastUpdate = new Date();
+    const seq = ++state.pollSeq;
+    if (seq === 1 || seq % 20 === 0){
+      log('info', `市场返回 ${raw.length} 条记录，${state.models.length} 个显卡型号，${state.models.filter(g => g.avail.length).length} 个有货`);
+    }
+    if (seq % 20 === 0) loadBalance();
+    state.polling = false;
+    renderAll();
+    await maybeAutoCreate();
+  } catch(e){
+    if (e && e.auth){
+      state.polling = false;
+      handleAuthError(e.message);
+      return;
+    }
+    state.status = 'error';
+    state.lastError = e && e.message ? e.message : String(e);
+    if (!state.lastErrLogged || Date.now() - state.lastErrLogged > 15000){
+      state.lastErrLogged = Date.now();
+      log('error', '刷新市场失败：' + state.lastError);
+    }
+    renderAll();
+  } finally {
+    state.polling = false;
+    if (state.status === 'auth') return;
+    if (refreshQueued){
+      refreshQueued = false;
+      clearTimeout(pollTimer);
+      setTimeout(() => pollOnce(), 0);
+    } else {
+      scheduleNext();
+    }
+  }
+}
+function scheduleNext(){
+  clearTimeout(pollTimer);
+  if (state.status === 'auth') return;
+  if (!state.demo && !state.token) return;
+  pollTimer = setTimeout(() => { pollOnce(); }, state.pollMs);
+}
+
+function setBilling(ct){
+  if (!BILLING[ct] || ct === state.chargeType) return;
+  state.chargeType = ct;
+  if (!state.demo) store(LS.billing, ct);
+  const meta = BILLING[ct];
+  if (meta.noDuration){
+    state.cfg.duration = 1;
+  } else {
+    state.cfg.duration = Math.min(Math.max(state.cfg.duration || 1, meta.durMin), meta.durMax);
+  }
+  storeCfg();
+  if (state.raw.length){
+    applyRaw(state.raw);
+  }
+  log('info', `计费方式切换为「${meta.label}」`);
+  renderAll();
+  if (state.demo || state.token) pollOnce();
+}
+
+function toggleModel(key){
+  if (state.selectedModels.has(key)) state.selectedModels.delete(key);
+  else state.selectedModels.add(key);
+  if (!state.demo) store(LS.models, JSON.stringify(Array.from(state.selectedModels)));
+  renderModels();
+  renderMachines();
+  renderAuto();
+}
+
+async function onAutoToggle(e){
+  const want = e.target.checked;
+  if (want){
+    if (!state.selectedModels.size){
+      e.target.checked = false;
+      toast('请先选择至少一个显卡类型');
+      const grid = $('#modelsGrid');
+      grid.classList.remove('flash'); void grid.offsetWidth; grid.classList.add('flash');
+      return;
+    }
+    if (state.cfg.realOrder){
+      if (!effectiveImage()){
+        e.target.checked = false;
+        toast('请先在下方选择基础镜像，或填写镜像 UUID', 'error');
+        return;
+      }
+      const ok = await confirmModal(
+        '开启真实自动创建？',
+        `<p>开启后，只要有任一选中的显卡型号出现空闲机器，页面会<b>自动调用 AutoDL 下单接口并真实扣费</b>，无需再次确认。</p>
+         <div class="confirm-grid">
+           <div><span>计费方式</span><b>${esc(BILLING[state.chargeType].label)}${state.chargeType === 'payg' ? '' : ' × ' + state.cfg.duration + ' ' + BILLING[state.chargeType].durUnit}</b></div>
+           <div><span>每实例 GPU</span><b>${state.cfg.gpuCount} 卡</b></div>
+           <div><span>创建数量上限</span><b>${state.cfg.targetCount} 个实例</b></div>
+           <div><span>地区</span><b>${state.cfg.regions.length ? esc(state.cfg.regions.join('、')) : '全部地区'}</b></div>
+         </div>
+         <p class="modal-note">成功后会自动关闭自动创建。建议确认镜像、数量和地区都选对。</p>`,
+        '确认开启并监控', 'danger'
+      );
+      if (!ok){ e.target.checked = false; return; }
+    }
+    state.autoCreate = true;
+    state.createdCount = 0;
+    cooldown.clear();
+    log('info', state.cfg.realOrder ? '自动创建已开启（真实下单）' : '自动创建已开启（试运行，不真实下单）');
+    toast('自动创建已开启', state.cfg.realOrder ? 'warn' : 'ok');
+    renderAll();
+    pollOnce();
+  } else {
+    state.autoCreate = false;
+    log('info', '自动创建已关闭，仅显示有货机器');
+    renderAll();
+  }
+}
+
+function stopAuto(reason){
+  if (!state.autoCreate) return;
+  state.autoCreate = false;
+  if (reason === 'reached') log('ok', `已达成目标（${state.createdCount}/${state.cfg.targetCount}），自动创建已自动关闭`);
+  else if (reason === 'missing-image') log('error', '缺少镜像，自动创建已关闭');
+  else log('info', '自动创建已停止');
+  renderAll();
+}
+
+async function onRealToggle(e){
+  const want = e.target.checked;
+  if (want){
+    if (!effectiveImage()){
+      e.target.checked = false;
+      toast('请先选择基础镜像，或填写镜像 UUID', 'error');
+      return;
+    }
+    const ok = await confirmModal(
+      '允许真实下单？',
+      `<p>开启后，「立即创建」和自动创建会<b>真实调用 AutoDL 下单接口并扣费</b>。</p>
+       <p>当前计费方式：<b>${esc(BILLING[state.chargeType].label)}</b>${state.chargeType === 'payg' ? '（创建后立即按小时计费）' : '（会生成订单并自动支付 ' + state.cfg.duration + ' ' + BILLING[state.chargeType].durUnit + '）'}。建议先用「试运行」确认筛选条件和镜像无误。</p>`,
+      '我已知晓，允许真实下单', 'danger'
+    );
+    if (!ok){ e.target.checked = false; return; }
+  }
+  state.cfg.realOrder = want;
+  if (want) cooldown.clear(); // 清除试运行冷却，允许立即真实创建
+  storeCfg();
+  log('warn', want ? '已开启真实下单模式（创建会扣费）' : '已切回试运行模式（不真实下单）');
+  renderAuto();
+  renderMachines();
+}
+
+function effectiveImage(){
+  return String(state.cfg.imageCustom || '').trim() || String(state.cfg.image || '').trim();
+}
+
+const cooldown = new Map();
+
+async function performCreate(m){
+  const ct = state.chargeType;
+  const image = effectiveImage();
+  const diskBytes = Math.max(0, Math.round(num(state.cfg.diskGB))) * GIB;
+  const n = Math.max(1, Math.round(num(state.cfg.gpuCount)));
+  const dur = ct === 'payg' ? 1 : Math.max(1, Math.round(num(state.cfg.duration)));
+  const instance_info = {
+    machine_id: m.id,
+    charge_type: ct,
+    req_gpu_amount: n,
+    base_image_uuid: image,
+    image: image,
+    private_image_uuid: '',
+    reproduction_uuid: '',
+    cg_application_uuid: '',
+    cg_application_info: { image_name:'', current_version_id:0, current_version:'', image_id:0 },
+    instance_name: state.cfg.instanceName || '',
+    expand_data_disk: diskBytes,
+    reproduction_id: 0
+  };
+  const price_info = { coupon_id_list: [], machine_id: m.id, charge_type: ct, duration: dur, num: n, expand_data_disk: diskBytes };
+  const body = { instance_info, price_info };
+
+  if (ct === 'payg'){
+    const json = await apiCall('/api/v1/order/instance/create/payg', { body });
+    if (json.code !== 'Success') return { ok:false, msg:json.msg || json.code || '创建失败', code:json.code };
+    const uuid = typeof json.data === 'string' ? json.data : (json.data && (json.data.uuid || json.data.instance_uuid)) || '';
+    return { ok:true, kind:'payg', uuid };
+  }
+  const json = await apiCall('/api/v1/order/instance/create/prepay', { body });
+  if (json.code !== 'Success') return { ok:false, msg:json.msg || json.code || '创建订单失败', code:json.code };
+  const orderUuid = typeof json.data === 'string' ? json.data : (json.data && (json.data.uuid || json.data.order_uuid)) || '';
+  if (!orderUuid) return { ok:false, msg:'下单接口未返回订单号' };
+  let pay;
+  try {
+    pay = await apiCall('/api/v1/order/pay', { method:'PUT', body:{ order_uuid: orderUuid } });
+  } catch(e){
+    return {
+      ok:false,
+      auth: !!(e && e.auth),
+      msg:`订单已生成但支付请求失败：${(e && e.message) || e}（订单号 ${orderUuid}，请到 AutoDL 控制台订单页完成支付）`,
+      orderUuid
+    };
+  }
+  if (pay.code !== 'Success'){
+    return { ok:false, msg:`订单已生成但支付失败：${pay.msg || pay.code}（订单号 ${orderUuid}，请到 AutoDL 控制台订单页完成支付）`, orderUuid };
+  }
+  return { ok:true, kind:'prepay', uuid:orderUuid, orderUuid };
+}
+
+async function createOn(m, opts){
+  opts = opts || {};
+  const auto = !!opts.auto;
+  if (state.creating) return;
+  const now = Date.now();
+
+  // 试运行：同一型号 15 秒内只记一条，避免刷屏
+  if (!state.cfg.realOrder){
+    const dryKey = 'dry:' + m.model;
+    if (cooldown.has(dryKey) && cooldown.get(dryKey) > now) return;
+    cooldown.set(dryKey, now + 15000);
+    log('hit', `试运行命中：${m.model} · ${m.regionName} · ${m.idle} 卡可租（¥${fmtMoney(m.price.normal)}${BILLING[state.chargeType].unit}）→ 未真实下单`);
+    toast('试运行命中（未真实下单）', 'warn');
+    return;
+  }
+  if (cooldown.has(m.id) && cooldown.get(m.id) > now) return;
+  if (!effectiveImage()){
+    log('error', '缺少镜像 UUID：请在「自动创建设置」选择基础镜像或手动填写。');
+    if (auto) stopAuto('missing-image');
+    else toast('请先选择镜像', 'error');
+    return;
+  }
+  const need = Math.max(1, Math.round(num(state.cfg.gpuCount)));
+  if (m.idle < need){
+    const msg = `该机器当前仅有 ${m.idle} 卡可租，少于设置的 ${need} 卡`;
+    log('warn', msg + `（${m.model} · ${m.regionName}）`);
+    if (!auto) toast(msg, 'error');
+    return;
+  }
+  if (!auto){
+    const meta = BILLING[state.chargeType];
+    const dur = state.chargeType === 'payg' ? 1 : Math.max(1, Math.round(num(state.cfg.duration)));
+    const diskGB = Math.max(0, Math.round(num(state.cfg.diskGB)));
+    const durText = state.chargeType === 'payg' ? '按量计费' : `${meta.label} × ${dur} ${meta.durUnit}`;
+    const estTotal = m.price.normal != null ? m.price.normal * need * dur : null;
+    const estText = estTotal != null
+      ? `¥${fmtMoney(estTotal)}${state.chargeType === 'payg' ? '/时' : ''}`
+      : '—';
+    const instName = state.cfg.instanceName || '默认名称';
+    const bodyHtml = `<div class="confirm-grid">
+      <div><span>显卡</span><b>${esc(m.model)}</b></div>
+      <div><span>地区</span><b>${esc(m.regionName)}</b></div>
+      <div><span>机器 ID</span><b class="mono">${esc(m.id)}</b></div>
+      <div><span>计费</span><b>${esc(durText)}</b></div>
+      <div><span>GPU 数量</span><b>${need} 卡</b></div>
+      <div><span>单价</span><b>¥${fmtMoney(m.price.normal)}${meta.unit}</b></div>
+      <div><span>数据盘扩容</span><b>${diskGB ? '+' + diskGB + ' GB' : '不扩容'}</b></div>
+      <div><span>预估 GPU 费用</span><b>${esc(estText)}</b></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px;word-break:break-all">实例名称：<span>${esc(instName)}</span></div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;word-break:break-all">镜像：<span class="mono">${esc(effectiveImage())}</span></div>
+    <p class="modal-note">将调用 AutoDL 下单接口并真实扣费${diskGB ? '（数据盘扩容费用另计）' : ''}。</p>`;
+    const ok = await confirmModal('确认创建实例？', bodyHtml, '确认创建', 'danger');
+    if (!ok) return;
+  }
+
+  state.creating = true;
+  renderAuto(); renderMachines();
+  log('create', `正在创建：${m.model} · ${m.regionName}${auto ? '（自动触发）' : ''}`);
+  try {
+    const res = await performCreate(m);
+    if (res.ok){
+      state.createdCount++;
+      if (res.kind === 'payg') log('ok', `创建成功：实例 ${res.uuid || '(未返回ID)'}（${m.model} · ${m.regionName}）`);
+      else log('ok', `下单并支付成功：订单 ${res.uuid}（${m.model} · ${m.regionName}）`);
+      toast('创建成功', 'ok');
+      m.idle = Math.max(0, m.idle - need);
+      if (m.idle <= 0) m.available = false;
+      recomputeModels();
+      loadBalance();
+      if (state.autoCreate && state.createdCount >= state.cfg.targetCount) stopAuto('reached');
+    } else {
+      cooldown.set(m.id, Date.now() + 15000);
+      log('error', `创建失败：${res.msg || '未知错误'}（${m.model} · ${m.regionName}）`);
+      toast('创建失败：' + (res.msg || '未知错误'), 'error');
+      if (res.auth) handleAuthError(res.msg);
+    }
+  } catch(e){
+    cooldown.set(m.id, Date.now() + 15000);
+    if (e && e.auth){ handleAuthError(e.message); }
+    else log('error', '创建请求异常：' + (e.message || e));
+  } finally {
+    state.creating = false;
+    renderAll();
+  }
+}
+
+async function maybeAutoCreate(){
+  if (!state.autoCreate || state.creating) return;
+  if (state.createdCount >= state.cfg.targetCount){ stopAuto('reached'); return; }
+  if (!state.selectedModels.size) return;
+  if (state.cfg.realOrder && !effectiveImage()) return; // 安全兜底：没有镜像绝不真实下单
+  const now = Date.now();
+  const need = Math.max(1, Math.round(num(state.cfg.gpuCount)));
+  const regions = state.cfg.regions || [];
+  const cands = state.machines.filter(m => m.available
+    && state.selectedModels.has(m.model)
+    && m.idle >= need
+    && (!regions.length || regions.includes(m.region))
+    && (state.cfg.realOrder
+      ? !(cooldown.has(m.id) && cooldown.get(m.id) > now)
+      : !(cooldown.has('dry:' + m.model) && cooldown.get('dry:' + m.model) > now)));
+  if (!cands.length) return;
+  cands.sort((a,b) => ((a.price.normal == null ? 1e9 : a.price.normal) - (b.price.normal == null ? 1e9 : b.price.normal)) || (b.idle - a.idle));
+  await createOn(cands[0], { auto:true });
+}
+
+/* ======================= 演示模式 ======================= */
+function startDemo(){
+  state.demo = true;
+  state.status = 'ok';
+  state.selectedModels = new Set(['RTX 4090 / 24GB', 'RTX 4090D / 24GB']);
+  state.cfg.image = 'base-image-demo-pytorch-270-cu128';
+  state.cfg.realOrder = false;
+  state.pollMs = 2500;
+  $('#demoBanner').classList.remove('hidden');
+  $('#tokenPanel').classList.add('hidden');
+  $('#tokenBtn').classList.add('hidden');
+  $('#closeToken').classList.add('hidden');
+  renderImageOptions();
+  log('info', '演示模式已启动：数据为模拟，不会连接 AutoDL');
+  loadImages();
+  loadBalance();
+  pollOnce();
+}
+function exitDemo(){
+  const url = new URL(location.href);
+  url.searchParams.delete('demo');
+  location.href = url.toString();
+}
+
+/* ======================= 绑定事件 ======================= */
+function bind(){
+  // Token
+  $('#tokenSave').addEventListener('click', () => connectToken($('#tokenInput').value));
+  $('#tokenDiag').addEventListener('click', runDiagnostics);
+  $('#tokenCopySnippet').addEventListener('click', async () => {
+    const snippet = "copy(localStorage.getItem('token'))";
+    let ok = false;
+    try { await navigator.clipboard.writeText(snippet); ok = true; } catch(_){}
+    if (!ok){
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = snippet; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch(_){}
+    }
+    toast(ok ? '已复制指令：到 autodl.com 的 Console 粘贴运行' : '复制失败，请手动输入 copy(localStorage.getItem("token"))', ok ? 'ok' : 'error');
+  });
+  $('#tokenInput').addEventListener('keydown', e => { if (e.key === 'Enter') connectToken($('#tokenInput').value); });
+  $('#tokenReveal').addEventListener('click', () => {
+    const inp = $('#tokenInput');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('#tokenReveal').textContent = show ? '隐藏' : '显示';
+  });
+  $('#tokenBtn').addEventListener('click', () => {
+    const panel = $('#tokenPanel');
+    if (panel.classList.contains('hidden')) openTokenPanel(true);
+    else if (state.token || state.demo) closeTokenPanel();
+  });
+  $('#closeToken').addEventListener('click', closeTokenPanel);
+  $('#tokenDemo').addEventListener('click', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('demo','1');
+    location.href = url.toString();
+  });
+  $('#exitDemo').addEventListener('click', exitDemo);
+
+  // 计费方式
+  $('#billingSeg').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-ct]');
+    if (btn) setBilling(btn.dataset.ct);
+  });
+
+  // 自动创建开关
+  $('#autoToggle').addEventListener('change', onAutoToggle);
+  $('#refreshNow').addEventListener('click', () => pollOnce({ force:true }));
+
+  // 显卡多选
+  $('#modelsGrid').addEventListener('click', e => {
+    const btn = e.target.closest('.model-chip');
+    if (btn) toggleModel(btn.dataset.model);
+  });
+  $('#selectAll').addEventListener('click', () => {
+    state.models.forEach(g => state.selectedModels.add(g.key));
+    if (!state.demo) store(LS.models, JSON.stringify(Array.from(state.selectedModels)));
+    renderModels(); renderMachines(); renderAuto();
+  });
+  $('#selectClear').addEventListener('click', () => {
+    state.selectedModels.clear();
+    if (!state.demo) store(LS.models, '[]');
+    renderModels(); renderMachines(); renderAuto();
+  });
+
+  // 自动创建配置
+  const bindNum = (sel, key, min, max) => {
+    const el = $(sel);
+    el.addEventListener('change', () => {
+      const v = clampInt(el.value, min, max, state.cfg[key]);
+      if (key === 'duration'){
+        const dmax = BILLING[state.chargeType].durMax;
+        state.cfg[key] = clampInt(v, 1, dmax, 1);
+      } else {
+        state.cfg[key] = v;
+      }
+      el.value = state.cfg[key];
+      storeCfg();
+      renderAuto();
+      if (key === 'gpuCount') renderMachines();
+    });
+  };
+  bindNum('#targetCount', 'targetCount', 1, 10);
+  bindNum('#gpuCount', 'gpuCount', 1, 8);
+  bindNum('#durationVal', 'duration', 1, 30);
+  $('#diskGB').addEventListener('change', () => {
+    let n = Number($('#diskGB').value);
+    if (!Number.isFinite(n) || n < 0) n = 0;
+    n = Math.min(2000, Math.round(n));
+    state.cfg.diskGB = n;
+    $('#diskGB').value = n;
+    storeCfg();
+  });
+  $('#instanceName').addEventListener('input', () => {
+    state.cfg.instanceName = $('#instanceName').value.trim();
+    storeCfg();
+  });
+  $('#imageSelect').addEventListener('change', () => {
+    state.cfg.image = $('#imageSelect').value;
+    if (state.cfg.image){
+      state.cfg.imageCustom = '';
+      $('#imageCustom').value = '';
+    }
+    storeCfg();
+    renderAuto();
+  });
+  $('#imageCustom').addEventListener('input', () => {
+    state.cfg.imageCustom = $('#imageCustom').value.trim();
+    storeCfg();
+    renderAuto();
+  });
+  $('#reloadImages').addEventListener('click', () => {
+    if (!state.demo && !state.token){ toast('请先连接 AutoDL'); return; }
+    loadImages().then(() => toast('镜像列表已刷新'));
+  });
+  $('#regionChips').addEventListener('click', e => {
+    const btn = e.target.closest('[data-region]');
+    if (!btn) return;
+    const sign = btn.dataset.region;
+    const i = state.cfg.regions.indexOf(sign);
+    if (i >= 0) state.cfg.regions.splice(i,1); else state.cfg.regions.push(sign);
+    storeCfg();
+    renderAuto();
+    renderMachines();
+  });
+  $('#realOrder').addEventListener('change', onRealToggle);
+
+  // 机器列表的立即创建
+  $('#machinesList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-create]');
+    if (!btn) return;
+    const m = state.machines.find(x => x.id === btn.dataset.create);
+    if (m) createOn(m, { auto:false });
+  });
+
+  // 日志
+  $('#logClear').addEventListener('click', () => { state.logs = []; renderLogs(); });
+
+  // 模态框
+  $('#modalOk').addEventListener('click', () => closeModal(true));
+  $('#modalCancel').addEventListener('click', () => closeModal(false));
+  $('#modal').addEventListener('click', e => { if (e.target === $('#modal')) closeModal(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeModal(false);
+  });
+}
+
+/* ======================= 启动 ======================= */
+function init(){
+  bind();
+  const params = new URLSearchParams(location.search);
+  if (params.get('demo') === '1'){
+    startDemo();
+    return;
+  }
+  renderAll();
+  renderImageOptions();
+  if (state.token){
+    $('#tokenInput').value = '';
+    // 已保存 Token：直接开始验证并监控
+    (async () => {
+      const r = await probeHosts(state.token, '/api/v1/user/machine/list', machineListBody(state.chargeType, 1, 1));
+      if (r && r.ok){
+        state.host = r.host; store(LS.host, r.host);
+        state.status = 'ok';
+        closeTokenPanel();
+        renderAll();
+        log('ok', '已使用本机保存的 Token 连接 AutoDL');
+        loadBalance();
+        loadImages();
+        pollOnce();
+      } else if (r && r.json && r.json.code === 'AuthorizeFailed'){
+        state.status = 'auth';
+        openTokenPanel(false);
+        setTokenMsg('本机保存的 Token 已失效，请重新粘贴网页登录 Token。', 'err');
+        renderAll();
+      } else {
+        state.status = 'error';
+        state.lastError = (r && r.json && (r.json.msg || r.json.code)) || '网络请求失败';
+        openTokenPanel(false);
+        setTokenMsg('自动连接失败：' + state.lastError, 'err');
+        renderAll();
+      }
+    })();
+  } else {
+    openTokenPanel(false);
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
